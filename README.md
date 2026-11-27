@@ -19,4 +19,6 @@ Các notebook trong repo được xuất lại với output trống. Khi tái l�
 | `phobert-large-data500-fold1.safetensors` | `ket_qua_phobert_large_data500_fold1_v1/fold_1/model/` |
 | `vit5-large-evidence-fold1.safetensors` | `ket_qua_vit5_large_evidence_fold1_v1/model/` |
 
+Khi chạy checkpoint ViT5 Large, dùng `transformers==4.57.6` như notebook của lượt train. Tokenizer của checkpoint này đã được kiểm tra với phiên bản đó.
+
 Trọng số và tokenizer gốc là [PhoBERT Base v2](https://huggingface.co/vinai/phobert-base-v2), [PhoBERT Large](https://huggingface.co/vinai/phobert-large) của VinAI và [ViT5 Large](https://huggingface.co/VietAI/vit5-large) của VietAI. Giấy phép bên thứ ba nằm trong `licenses/`.
