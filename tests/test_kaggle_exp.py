@@ -147,6 +147,7 @@ class KaggleExperimentTests(unittest.TestCase):
         # Row 0 có trung tính (nhac=1, khen=0, che=0); Row 1 có khen.
         extra.loc[0, 'tien_nghi_nhac'] = 1
         extra.loc[1, ['phong_nhac', 'phong_khen']] = 1
+        extra.loc[1, 'tien_nghi_nhac'] = 1  # Một khía cạnh trung tính đi cùng một lời khen.
 
         cfg_no_extra = exp.build_config('visobert_joint_512', use_data500=False)
         tr_df, tr_w = exp.prepare_fold_train_data(official, extra, cfg_no_extra, audit_dir=self.root / 'a1')
@@ -273,6 +274,34 @@ class KaggleExperimentTests(unittest.TestCase):
         self.assertAlmostEqual(cal['new_holdout_f1_05'], 1.0)
         self.assertIn('baseline_comparison', cal)
         self.assertGreater(cal['baseline_comparison']['delta_new_vs_base_holdout'], 0.2)
+
+    def test_baseline_requires_the_saved_row_order(self):
+        oof = self.root / 'oof.npy'
+        holdout = self.root / 'holdout.npy'
+        np.save(oof, np.full((2, 21), 0.2))
+        np.save(holdout, np.full((2, 21), 0.7))
+        split = self.root / 'split.json'
+        split.write_text(json.dumps({'oof_ids': ['val-a', 'val-b']}))
+        held_ids = self.root / 'holdout_ids.json'
+        held_ids.write_text(json.dumps(['held-a', 'held-b']))
+        inputs = {'phobert_fold1_npy': oof, 'base_v2_holdout_npy': holdout,
+                  'split_json': split, 'baseline_holdout_ids': held_ids}
+        _, values = exp.load_baseline(inputs, ['val-a', 'val-b'], ['held-a', 'held-b'])
+        np.testing.assert_allclose(values, 0.7)
+        with self.assertRaisesRegex(ValueError, 'Thứ tự ID'):
+            exp.load_baseline(inputs, ['val-a', 'val-b'], ['held-b', 'held-a'])
+
+    def test_constant_data500_weight_does_not_cancel_within_batch(self):
+        class ZeroLogits(torch.nn.Module):
+            def forward(self, input_ids, attention_mask):
+                return torch.zeros((len(input_ids), 21))
+
+        batch = {'input_ids': torch.ones((2, 12), dtype=torch.long),
+                 'attention_mask': torch.ones((2, 12)), 'labels': torch.zeros((2, 21))}
+        full, _ = exp.compute_weighted_rdrop_loss(ZeroLogits(), batch, rdrop_alpha=0)
+        batch['sample_weight'] = torch.full((2,), 0.5)
+        weighted, _ = exp.compute_weighted_rdrop_loss(ZeroLogits(), batch, rdrop_alpha=0)
+        self.assertAlmostEqual(weighted.item(), 0.5 * full.item())
 
     def test_notebook_valid_json_and_code_bundle_exact_sync(self):
         nb_path = ROOT / 'submission_kaggle_exp_v1.ipynb'
