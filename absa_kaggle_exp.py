@@ -12,6 +12,7 @@ import io
 import json
 import math
 from pathlib import Path
+import tempfile
 import time
 import zipfile
 
@@ -31,6 +32,7 @@ import absa_pipeline as base
 PRESETS = {
     'bge_m3_joint_512': {
         'model_name': 'BAAI/bge-m3',
+        'revision': '5617a9f61b028005a4858fdac845db406aefb181',
         'architecture': 'aspect_query',
         'segmenter': 'raw',
         'max_length': 512,
@@ -249,6 +251,7 @@ def resolve_kaggle_inputs(search_roots=None, extract_dir: Path = Path('/kaggle/t
         'java_bin': first_or_none('java_runtime.bin'),
         'phobert_fold1_npy': first_or_none('phobert_fold1.npy'),
         'base_v2_holdout_npy': first_or_none('base_v2_holdout.npy'),
+        'baseline_holdout_ids': first_or_none('holdout_ids.json'),
     }
     if resolved['train_csv'] is None and (resolved['official_fold1'] is None or resolved['holdout_csv'] is None):
         raise FileNotFoundError('Cần gắn train.csv (hoặc bộ official_fold1.csv + holdout.csv).')
@@ -315,6 +318,9 @@ def load_dev_holdout_splits(inputs: dict, work_dir: Path, seed: int = 42, folds_
             raise FileNotFoundError('Thiếu split.json kèm official_fold1.csv.')
         saved_split = json.loads(Path(inputs['split_json']).read_text())
         splits = [{'train_ids': saved_split['train_ids'], 'oof_ids': saved_split['oof_ids']}]
+        fold_ids = splits[0]['train_ids'] + splits[0]['oof_ids']
+        if len(set(fold_ids)) != len(fold_ids) or set(fold_ids) != set(official['id']):
+            raise ValueError('Split fold 1 bị trùng ID hoặc khác với official_fold1.csv.')
         dev = official.reset_index(drop=True)
 
     extra_df = None
@@ -340,8 +346,8 @@ def prepare_fold_train_data(official_train: pd.DataFrame, extra_df: pd.DataFrame
     extra = extra_df.copy(deep=True).reset_index(drop=True)
     if cfg.get('data500_drop_neutral'):
         shaped = extra[base.LABELS].to_numpy(dtype=int).reshape(-1, len(base.ASPECTS), 3)
-        has_neutral = ((shaped[:, :, 0] == 1) & ~shaped[:, :, 1:].any(axis=2)).any(axis=1)
-        extra = extra.loc[~has_neutral].reset_index(drop=True)
+        only_neutral = shaped[:, :, 0].any(axis=1) & ~shaped[:, :, 1:].any(axis=(1, 2))
+        extra = extra.loc[~only_neutral].reset_index(drop=True)
 
     extra_weights = np.full(len(extra), float(cfg['data500_weight']), dtype=np.float32)
     combined = pd.concat([patched, extra], ignore_index=True)
@@ -365,7 +371,10 @@ def truncate_head_tail(token_ids: list[int], budget: int, head_ratio: float = 0.
 def encode_reviews_head_tail(texts: list[str], tokenizer, max_length: int,
                              head_ratio: float = 0.65) -> tuple[list[dict], dict]:
     """Encode review đơn lẻ với cắt đầu+đuôi và thống kê tỷ lệ cắt."""
-    special_count = tokenizer.num_special_tokens_to_add(pair=False)
+    bos, eos = tokenizer.bos_token_id, tokenizer.eos_token_id
+    if bos is None or eos is None or tokenizer.num_special_tokens_to_add(pair=False) != 2:
+        raise ValueError('Preset cần tokenizer RoBERTa với cấu trúc <s> review </s>.')
+    special_count = 2
     budget = max_length - special_count
     if budget <= 0:
         raise ValueError(f'max_length={max_length} quá nhỏ so với special tokens ({special_count}).')
@@ -374,7 +383,7 @@ def encode_reviews_head_tail(texts: list[str], tokenizer, max_length: int,
     rows = []
     for ids in raw_ids:
         kept = truncate_head_tail(ids, budget, head_ratio=head_ratio)
-        input_ids = tokenizer.build_inputs_with_special_tokens(kept)
+        input_ids = [bos, *kept, eos]
         rows.append({'input_ids': input_ids, 'attention_mask': [1] * len(input_ids)})
     stats = {
         'n_texts': len(texts),
@@ -391,7 +400,10 @@ def encode_pairs_head_tail(reviews: list[str], aspects: list[str], tokenizer,
     """Encode các cặp (review, aspect) với cắt đầu+đuôi chỉ ở phía review."""
     if len(reviews) != len(aspects):
         raise ValueError('Số review và số aspect phải bằng nhau.')
-    special_count = tokenizer.num_special_tokens_to_add(pair=True)
+    bos, eos = tokenizer.bos_token_id, tokenizer.eos_token_id
+    if bos is None or eos is None or tokenizer.num_special_tokens_to_add(pair=True) != 4:
+        raise ValueError('Preset cần tokenizer RoBERTa với cấu trúc <s> review </s></s> aspect </s>.')
+    special_count = 4
     rev_raw = tokenizer(list(reviews), add_special_tokens=False, truncation=False)['input_ids']
     asp_raw = tokenizer(list(aspects), add_special_tokens=False, truncation=False)['input_ids']
     lengths = []
@@ -404,7 +416,7 @@ def encode_pairs_head_tail(reviews: list[str], aspects: list[str], tokenizer,
         if len(r_ids) > budget:
             truncated += 1
         kept = truncate_head_tail(r_ids, budget, head_ratio=head_ratio)
-        input_ids = tokenizer.build_inputs_with_special_tokens(kept, a_ids)
+        input_ids = [bos, *kept, eos, eos, *a_ids, eos]
         rows.append({'input_ids': input_ids, 'attention_mask': [1] * len(input_ids)})
     lengths_arr = np.array(lengths, dtype=int)
     stats = {
@@ -584,23 +596,18 @@ def compute_weighted_rdrop_loss(model: nn.Module, batch: dict, rdrop_alpha: floa
 
     logits_a = forward_logits().float()
     loss_a_elem = F.binary_cross_entropy_with_logits(logits_a, targets, reduction='none').mean(dim=-1)
-    if weights is not None:
-        w = weights.float()
-        norm = w.sum().clamp_min(1e-6)
-        loss_a = (loss_a_elem * w).sum() / norm
-    else:
-        w = None
-        norm = None
-        loss_a = loss_a_elem.mean()
+    w = 1.0 if weights is None else weights.float()
+    # Chuẩn hóa theo số mẫu để batch toàn Data500 vẫn có trọng số thấp hơn.
+    loss_a = (loss_a_elem * w).mean()
 
     if not model.training or rdrop_alpha <= 0.0:
         return loss_a, logits_a
 
     logits_b = forward_logits().float()
     loss_b_elem = F.binary_cross_entropy_with_logits(logits_b, targets, reduction='none').mean(dim=-1)
-    loss_b = (loss_b_elem * w).sum() / norm if w is not None else loss_b_elem.mean()
+    loss_b = (loss_b_elem * w).mean()
     kl_elem = 0.5 * ((logits_a.sigmoid() - logits_b.sigmoid()) * (logits_a - logits_b)).mean(dim=-1)
-    kl = (kl_elem * w).sum() / norm if w is not None else kl_elem.mean()
+    kl = (kl_elem * w).mean()
     return 0.5 * (loss_a + loss_b) + rdrop_alpha * kl, logits_a
 
 
@@ -654,9 +661,10 @@ def _build_training_model(cfg: dict, seed: int):
 
     set_seed(seed)
     use_fast = 'phobert' not in cfg['model_name'].lower()
-    tokenizer = AutoTokenizer.from_pretrained(cfg['model_name'], use_fast=use_fast)
+    revision = cfg.get('revision') if cfg['model_name'] == PRESETS[cfg['preset']]['model_name'] else None
+    tokenizer = AutoTokenizer.from_pretrained(cfg['model_name'], use_fast=use_fast, revision=revision)
     if cfg['architecture'] == 'aspect_query':
-        backbone = AutoModel.from_pretrained(cfg['model_name'])
+        backbone = AutoModel.from_pretrained(cfg['model_name'], revision=revision)
         if cfg.get('gradient_checkpointing'):
             backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False})
         model = AspectQueryABSA(backbone, num_aspects=len(base.ASPECTS),
@@ -664,8 +672,8 @@ def _build_training_model(cfg: dict, seed: int):
     else:
         options = {'num_labels': 3, 'problem_type': 'multi_label_classification',
                    'id2label': {0: 'nhac', 1: 'khen', 2: 'che'}, 'label2id': {'nhac': 0, 'khen': 1, 'che': 2}}
-        model_cfg = AutoConfig.from_pretrained(cfg['model_name'], **options)
-        model = AutoModelForSequenceClassification.from_pretrained(cfg['model_name'], config=model_cfg)
+        model_cfg = AutoConfig.from_pretrained(cfg['model_name'], revision=revision, **options)
+        model = AutoModelForSequenceClassification.from_pretrained(cfg['model_name'], config=model_cfg, revision=revision)
         if cfg.get('gradient_checkpointing'):
             model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False})
     return model, tokenizer
@@ -979,6 +987,21 @@ def evaluate_oof_calibration_and_blend(dev_eval_df: pd.DataFrame, oof_new: np.nd
     return report
 
 
+def load_baseline(inputs: dict, oof_ids: list[str], holdout_ids: list[str]):
+    oof_path, holdout_path = inputs.get('phobert_fold1_npy'), inputs.get('base_v2_holdout_npy')
+    if not oof_path or not holdout_path:
+        return None, None
+    split_path, holdout_ids_path = inputs.get('split_json'), inputs.get('baseline_holdout_ids')
+    if not split_path or not holdout_ids_path:
+        print('Bỏ đối chiếu PhoBERT vì thiếu file ID đi kèm xác suất.', flush=True)
+        return None, None
+    if (json.loads(Path(split_path).read_text())['oof_ids'] != oof_ids
+            or json.loads(Path(holdout_ids_path).read_text()) != holdout_ids):
+        raise ValueError('Thứ tự ID dự đoán PhoBERT khác fold hoặc holdout đang chấm.')
+    return (advanced.check_probabilities(np.load(oof_path, allow_pickle=False), len(oof_ids)),
+            advanced.check_probabilities(np.load(holdout_path, allow_pickle=False), len(holdout_ids)))
+
+
 def run_experiment(cfg: dict, inputs: dict, dev: pd.DataFrame, holdout: pd.DataFrame,
                    splits: list[dict], scorer_path: Path, extra_df: pd.DataFrame | None,
                    output_dir: Path) -> dict:
@@ -986,6 +1009,14 @@ def run_experiment(cfg: dict, inputs: dict, dev: pd.DataFrame, holdout: pd.DataF
     output_dir = Path(output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     advanced.lock_json(output_dir / 'experiment_config.json', {'config': cfg, 'runtime': collect_runtime_info()})
+    advanced.lock_json(output_dir / 'evaluation_inputs.json', {
+        'dev': advanced.signature(dev), 'holdout': advanced.signature(holdout),
+        'extra': advanced.signature(extra_df) if extra_df is not None and cfg['use_data500'] else None,
+        'code': {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                 for name in BUNDLE_MODULES},
+    })
+    baseline_oof, baseline_hold = (load_baseline(inputs, splits[0]['oof_ids'], holdout['id'].tolist())
+                                   if cfg['folds'] == [0] else (None, None))
 
     segmenter = make_text_segmenter(cfg, inputs)
     scorer = base.load_scorer(scorer_path)
@@ -1057,13 +1088,6 @@ def run_experiment(cfg: dict, inputs: dict, dev: pd.DataFrame, holdout: pd.DataF
     base.dump_json(output_dir / 'oof_evaluated_ids.json', eval_dev_df['id'].tolist())
     base.dump_json(output_dir / 'holdout_ids.json', holdout['id'].tolist())
 
-    baseline_oof, baseline_hold = None, None
-    if cfg['folds'] == [0] and inputs.get('phobert_fold1_npy') and inputs.get('base_v2_holdout_npy'):
-        baseline_oof = advanced.check_probabilities(
-            np.load(inputs['phobert_fold1_npy'], allow_pickle=False), len(eval_dev_df))
-        baseline_hold = advanced.check_probabilities(
-            np.load(inputs['base_v2_holdout_npy'], allow_pickle=False), len(holdout))
-
     calibration_report = evaluate_oof_calibration_and_blend(
         eval_dev_df, eval_oof_probs, holdout, ens_holdout_probs,
         baseline_oof=baseline_oof, baseline_holdout=baseline_hold,
@@ -1091,7 +1115,7 @@ def run_experiment(cfg: dict, inputs: dict, dev: pd.DataFrame, holdout: pd.DataF
 
     bundle_path = output_dir / 'bao_cao_exp.zip'
     with zipfile.ZipFile(bundle_path, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
-        for fname in ('experiment_config.json', 'ket_qua_exp.json', 'oof_evaluated.npy', 'holdout_ensemble.npy',
+        for fname in ('experiment_config.json', 'evaluation_inputs.json', 'ket_qua_exp.json', 'oof_evaluated.npy', 'holdout_ensemble.npy',
                       'oof_evaluated_ids.json', 'holdout_ids.json', 'so_sanh_14_nhan_holdout.csv',
                       'mixed_polarity_holdout.csv'):
             fpath = output_dir / fname
@@ -1131,18 +1155,18 @@ def make_kaggle_notebook(root: Path, destination: Path | None = None) -> Path:
             'id': 'intro',
             'metadata': {},
             'source': [
-                '# KPW ABSA — Notebook Thử Nghiệm Kaggle (Vượt ngưỡng 0.90+)\n',
+                '# Thử nghiệm ABSA với truy vấn khía cạnh\n',
                 '\n',
-                'Notebook này khắc phục trực tiếp các điểm nghẽn đã phân tích từ các lần chạy trước:\n',
+                'So sánh một backbone với mốc PhoBERT trên cùng split.\n',
                 '1. **Kiến trúc mới `AspectQueryABSA`** (mặc định `BAAI/bge-m3` / `XLM-R-large` / `ViSoBERT`, **512 token**):\n',
                 '   - 7 truy vấn khía cạnh đọc ngữ cảnh theo token + Self-Attention liên khía cạnh + Multi-Sample Dropout.\n',
-                '   - Chạy **1 lượt forward cho cả review** (nhanh hơn ~7 lần so với tách 7 cặp), học được cả ranh giới `phòng` vs `tiện nghi` và không phụ thuộc VnCoreNLP nên xử lý tốt review **không dấu**.\n',
+                '   - Đọc mỗi review một lần. Báo cáo riêng lỗi nhầm khía cạnh và review không dấu.\n',
                 '2. **Head + Tail token truncation**: giữ cả đầu và cuối review khi vượt `max_length` (khắc phục điểm yếu review >160 từ).\n',
                 '3. **Sửa đủ `TRAIN_PATCHES` + kiểm soát `Data500 Clean v2`**: mặc định tắt hoặc giảm trọng số `data500_weight=0.5`, tránh làm lệch phân phối nhãn gốc.\n',
-                '4. **Layer-wise LR Decay (LLRD) + Cosine + R-Drop + Trung bình 2 epoch cuối**: chống overfit như `phobert-large`, vừa vặn GPU Kaggle T4 16GB.\n',
-                '5. **Tự kiểm chứng Zero-Leakage**: chỉnh ngưỡng/trọng số blend CHỈ trên OOF/Val rồi chấm một lần trên 938 review Holdout.\n',
+                '4. **Layer-wise LR Decay + Cosine + R-Drop + trung bình 2 epoch cuối**.\n',
+                '5. Chọn ngưỡng trên OOF/validation. Báo cáo điểm holdout ở ngưỡng 0.5 và ngưỡng đã chọn.\n',
                 '\n',
-                '**Cách chạy trên Kaggle:** Bật **Accelerator = GPU T4** (hoặc P100), bật **Internet = ON**, gắn dataset chứa `train.csv` và `score_absa.py` (tùy chọn thêm `data500_clean_v2.csv`, hoặc gắn trực tiếp dataset `kpw-*-inputs`), chỉnh preset ở mục 2 rồi **Run All**.\n',
+                'Chạy dữ liệu đề trên máy có GPU hoặc môi trường giảng viên chấp thuận. Có thể dùng `python absa_kaggle_exp.py --run-local` từ thư mục KPW.\n',
             ],
         },
         {
@@ -1214,7 +1238,7 @@ def make_kaggle_notebook(root: Path, destination: Path | None = None) -> Path:
                 '\n',
                 'import torch\n',
                 'if not torch.cuda.is_available():\n',
-                "    raise RuntimeError('Chưa bật GPU CUDA! Trên Kaggle: Settings -> Accelerator -> GPU T4.')\n",
+                "    raise RuntimeError('Cần GPU CUDA để chạy lượt huấn luyện.')\n",
                 "print(f'PyTorch {torch.__version__} | {torch.cuda.get_device_name(0)} | VRAM {torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f} GiB')\n",
                 '\n',
                 'import absa_kaggle_exp as exp\n',
@@ -1228,8 +1252,8 @@ def make_kaggle_notebook(root: Path, destination: Path | None = None) -> Path:
                 '## 2. Cấu hình thử nghiệm (chỉnh tại đây)\n',
                 '\n',
                 'Các preset có sẵn trong `exp.PRESETS`:\n',
-                '- `bge_m3_joint_512` *(khuyên dùng đầu tiên)*: 512 token, không cần VnCoreNLP, giải quyết review dài + không dấu + đa dạng họ model với PhoBERT.\n',
-                '- `visobert_joint_512`: XLM-R Base tiếng Việt, 512 token, chạy rất nhanh (~8–12 phút/fold) để ablation nhanh.\n',
+                '- `bge_m3_joint_512`: preset mặc định, 512 token.\n',
+                '- `visobert_joint_512`: ViSoBERT, 512 token.\n',
                 '- `xlmr_large_joint_512`: XLM-RoBERTa Large 512 token.\n',
                 '- `phobert_v2_joint_256`: PhoBERT-base-v2 + AspectQuery (cần dataset có `vncorenlp/` + Java).\n',
                 '- `phobert_v2_pair_clean`: PhoBERT-base-v2 Pair CLS sửa sạch bug (không dùng PolarityEvidence, có Head+Tail + `TRAIN_PATCHES`, cần `vncorenlp/` + Java).\n',
@@ -1378,14 +1402,52 @@ def make_kaggle_notebook(root: Path, destination: Path | None = None) -> Path:
     return target
 
 
+def local_fold1_inputs(root: Path) -> tuple[dict, Path]:
+    official = root / 'Data_ABSA_forStudent/Data'
+    run = root / 'ket_qua_evidence_data500_clean_v2_v1/ket_qua_evidence_data500_clean_v2_v1'
+    baseline = run / 'pair_phobert_v2_rdrop_evidence_data500_clean_v2_v1/fold_0'
+    base_holdout = root / 'ket_qua_phobert_vit5_holdout_v1'
+    inputs = resolve_kaggle_inputs([official, root / 'du_lieu_bo_sung_v2'])
+    inputs.update(split_json=baseline / 'split.json', phobert_fold1_npy=baseline / 'oof.npy',
+                  base_v2_holdout_npy=base_holdout / 'phobert_holdout.npy',
+                  baseline_holdout_ids=base_holdout / 'holdout_ids.json')
+    return inputs, run / 'data_manifest.json'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--build-notebook', action='store_true', help='Sinh file submission_kaggle_exp_v1.ipynb')
+    actions = parser.add_mutually_exclusive_group(required=True)
+    actions.add_argument('--build-notebook', action='store_true', help='Sinh notebook đồng bộ với mã nguồn.')
+    actions.add_argument('--check-local', action='store_true', help='Kiểm tra fold, holdout và mốc PhoBERT trên máy.')
+    actions.add_argument('--run-local', action='store_true', help='Train một fold trên máy có GPU CUDA.')
+    parser.add_argument('--preset', choices=PRESETS, default='bge_m3_joint_512')
+    parser.add_argument('--use-data500', action='store_true')
     parser.add_argument('--out', type=Path, default=None)
     args = parser.parse_args()
+    root = Path(__file__).resolve().parent
     if args.build_notebook:
-        path = make_kaggle_notebook(Path(__file__).resolve().parent, args.out)
+        path = make_kaggle_notebook(root, args.out)
         print(f'Đã tạo notebook: {path}')
+        return
+    if args.run_local and not torch.cuda.is_available():
+        parser.error('Máy chạy lệnh chưa có GPU CUDA.')
+    inputs, reference_manifest = local_fold1_inputs(root)
+    cfg = build_config(args.preset, use_data500=args.use_data500)
+    with tempfile.TemporaryDirectory(prefix='kpw-split-') as work:
+        dev, holdout, splits, scorer, extra = load_dev_holdout_splits(inputs, Path(work), seed=cfg['seed'])
+    reference = json.loads(reference_manifest.read_text())
+    if (len(dev) != 3750 or len(holdout) != 938 or advanced.signature(dev) != reference['dev_hash']
+            or advanced.signature(holdout) != reference['holdout_hash']):
+        raise ValueError('Dữ liệu đánh giá khác split đã khóa của baseline.')
+    oof_ids = splits[0]['oof_ids']
+    p_oof, p_holdout = load_baseline(inputs, oof_ids, holdout['id'].tolist())
+    val = dev.set_index('id').loc[oof_ids, base.LABELS].to_numpy(dtype=bool)
+    held = holdout[base.LABELS].to_numpy(dtype=bool)
+    print(f'PhoBERT Base v2 | fold 1 {len(val)}: {base.main_f1(val, base.binary_predictions(p_oof)):.6f} | '
+          f'holdout {len(held)}: {base.main_f1(held, base.binary_predictions(p_holdout)):.6f}', flush=True)
+    if args.run_local:
+        output = args.out or root / f'ket_qua_{args.preset}_fold1_v1'
+        run_experiment(cfg, inputs, dev, holdout, splits, scorer, extra, output)
 
 
 if __name__ == '__main__':
