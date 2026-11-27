@@ -1,0 +1,32 @@
+{
+  "fold": 1,
+  "model": "VietAI/vit5-large",
+  "revision": "b4c595ddd20d8e35bcde32588838dcb449e2d428",
+  "scores": {
+    "vit5_large": 0.7550531867951565,
+    "vit5_base": 0.8795512854777089,
+    "phobert_base_v2": 0.8918608524183185
+  },
+  "config": {
+    "seed": 42,
+    "max_length": 384,
+    "epochs": 4,
+    "batch_size": 2,
+    "gradient_accumulation_steps": 8,
+    "learning_rate": 2e-05
+  },
+  "n_train": 2500,
+  "n_validation": 1250,
+  "extra_train_reviews": 0,
+  "training_seconds": 960.441287309,
+  "validation_tokens_over_256": 13,
+  "validation_tokens_over_limit": 6,
+  "checkpoint": "checkpoint-628",
+  "peak_gpu_memory_gib": 6.765683174133301,
+  "eval_ABSA_F1_trong_luc_train": 0.7550531867951565,
+  "epoch_tot_nhat": 4.0,
+  "old_export_score_invalid": 0.20373446851601948,
+  "rescore_device": "CPU",
+  "rescore_seconds": 200.06567129500036,
+  "export_issue": "LengthGroupedSampler reordered predictions before they were joined to validation IDs."
+}

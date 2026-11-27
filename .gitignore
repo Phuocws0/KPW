@@ -1,0 +1,30 @@
+# Dữ liệu, ghi chú theo review và môi trường cá nhân
+/Data_ABSA_forStudent/
+/.local/
+*.local.json
+.env
+.env.*
+.kaggle*
+credentials.json
+kaggle.json
+__pycache__/
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/
+
+# Mẫu nộp, file kết quả từng review và checkpoint
+*.csv
+*.tsv
+*.jsonl
+*.npy
+*.npz
+*.zip
+*.tar.gz
+*.log
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.docx
+*.pdf
+checkpoints/

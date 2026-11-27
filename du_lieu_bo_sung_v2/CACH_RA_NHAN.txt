@@ -1,0 +1,53 @@
+Quy trình rà nhãn cho Data500 Clean v2
+
+1. Lượt gán nhãn độc lập
+
+Chỉ đưa gui_nguoi_gan_nhan_doc_lap.zip cho người gán nhãn mới hoặc dùng gói
+đó trong một phiên riêng chưa xem v1. Gói có 500 văn bản và hướng dẫn.
+Lưu nhan_luot_mu.jsonl do lượt đó trả về. Đọc hướng dẫn trong gói để chia
+nhỏ nếu cần. Tệp _mapping.json chỉ dùng sau khi nhận xong lượt độc lập.
+
+2. Đo đồng thuận
+
+Từ thư mục KPW chạy:
+python3 du_lieu_bo_sung_v2/ra_soat_doc_lap.py compare nhan_luot_mu.jsonl
+
+Có thể truyền nhiều file JSONL sau compare. Báo cáo trong doi_chieu gồm
+Cohen’s Kappa và F1 lớp dương cho từng nhãn, số nhãn có ở mỗi lượt và số
+ca 0→1, 1→0. Kappa hoặc F1 không xác định được ghi null. Đây là độ đồng
+thuận, không coi nhãn v1 hoặc lượt mù là đáp án chuẩn.
+
+3. Người kiểm chứng quyết định
+
+Đọc doi_chieu/hang_doi_nguoi_ra.jsonl. Tệp này chứa bất đồng, cờ chưa chắc,
+các ca ranh giới đã nêu ở lần rà trước và ví dụ train gốc gợi ý theo độ
+giống từ. Dùng toàn bộ câu và quy ước đề để xác nhận ý nghĩa của trích đoạn.
+Một đoạn xuất hiện nguyên văn mới là kiểm tra hình thức. Hai lượt cũng
+có thể đồng ý trên một nhãn sai. Các ca được gắn cờ từ lượt rà trước vẫn
+vào hàng đợi nếu hai lượt gán giống nhau.
+
+Sao chép doi_chieu/mau_quyet_dinh_nguoi_ra.jsonl thành quyet_dinh_nguoi_ra.jsonl.
+Mỗi nhãn được yêu cầu rà có value 0 hoặc 1 và reason. Với value 1, thêm
+evidence nguyên văn. Nếu phát hiện một nhãn khác cũng sai, thêm nhãn đó
+vào decisions cùng cách. Nếu cần loại cả review thì trả riêng review_id
+và drop_reason, bỏ trường decisions của dòng đó.
+
+Ví dụ sửa một nhãn
+{"review_id":"r0001","decisions":{"tien_nghi_khen":{"value":0,"reason":"Thiết bị được nói rõ là trong phòng."}}}
+
+Ví dụ loại một review
+{"review_id":"r0002","drop_reason":"Các câu chính mô tả hai nơi khác nhau, chưa rõ nơi lưu trú cần đánh giá."}
+
+4. Xuất bản nhãn đã rà
+
+python3 du_lieu_bo_sung_v2/ra_soat_doc_lap.py finalize quyet_dinh_nguoi_ra.jsonl --reviewer TEN_NGUOI_RA
+
+Lệnh này kiểm tra đã có quyết định cho mọi ca cần người rà trước khi tạo
+data500_clean_v2.csv. Hai tệp đi kèm lưu bằng chứng của nhãn dương và lịch
+sử sửa hoặc loại. File có thể ít hơn 500 dòng nếu người rà loại mẫu. Bản
+train Evidence 500 v1 vẫn dùng đúng dataset nhúng có checksum riêng.
+
+Với bản chốt hiện tại, Codex rà các ca trong hàng đợi theo yêu cầu của
+người dùng. Kết quả được ghi là quyết định của trợ lý AI trong lịch sử sửa.
+
+python3 du_lieu_bo_sung_v2/ra_soat_doc_lap.py finalize du_lieu_bo_sung_v2/quyet_dinh_ra_nhan_codex.jsonl --reviewer 'Codex (trợ lý AI được người dùng giao rà)' --reviewer-type assistant

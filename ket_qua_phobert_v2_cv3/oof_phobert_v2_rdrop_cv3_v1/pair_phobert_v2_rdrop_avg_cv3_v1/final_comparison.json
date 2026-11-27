@@ -1,0 +1,12 @@
+{
+  "primary_threshold": 0.5,
+  "old_holdout_F1": 0.8700334945305671,
+  "new_holdout_F1": 0.882491153936852,
+  "delta": 0.012457659406284849,
+  "paired_delta_CI95": [
+    0.003912241571695327,
+    0.021109144250904672
+  ],
+  "reached_09_on_internal_holdout": false,
+  "note": "Holdout nội bộ, chưa phải điểm test trên trang chấm."
+}

@@ -1,0 +1,15 @@
+﻿nhan,F1_ngưỡng_0.5,nguong_tot_nhat_fold1,F1_tot_nhat_fold1,TP,FP,FN,duoc_tinh_trong_nhom_4_nhan_yeu
+nhan_vien_khen,0.968610,0.50,0.968610,648,26,16,False
+nhan_vien_che,0.843750,0.17,0.849558,144,35,16,False
+sach_se_khen,0.987624,0.91,0.990074,399,5,3,False
+sach_se_che,0.851064,0.28,0.871369,105,18,13,False
+vi_tri_khen,0.939729,0.22,0.947242,395,29,15,False
+vi_tri_che,0.781250,0.33,0.788321,54,12,17,True
+phong_khen,0.915577,0.44,0.919622,389,40,28,False
+phong_che,0.898551,0.52,0.902475,310,38,29,False
+gia_tri_khen,0.917847,0.54,0.923077,162,13,14,False
+gia_tri_che,0.776316,0.73,0.805755,56,14,13,True
+an_uong_khen,0.953191,0.59,0.959315,224,10,9,False
+an_uong_che,0.910145,0.78,0.912913,152,7,22,False
+tien_nghi_khen,0.784504,0.53,0.793103,161,34,50,True
+tien_nghi_che,0.792244,0.62,0.804598,140,35,33,True

@@ -1,0 +1,262 @@
+{
+  "n_reviews": 500,
+  "n_binary_values": 10500,
+  "per_label": {
+    "nhan_vien_nhac": {
+      "both_0": 123,
+      "v1_0_blind_1": 2,
+      "v1_1_blind_0": 9,
+      "both_1": 366,
+      "v1_positive": 375,
+      "blind_positive": 368,
+      "accuracy": 0.978,
+      "cohen_kappa": 0.9424083769633508,
+      "f1_positive": 0.9851951547779273
+    },
+    "nhan_vien_khen": {
+      "both_0": 177,
+      "v1_0_blind_1": 2,
+      "v1_1_blind_0": 8,
+      "both_1": 313,
+      "v1_positive": 321,
+      "blind_positive": 315,
+      "accuracy": 0.98,
+      "cohen_kappa": 0.9568109181998791,
+      "f1_positive": 0.9842767295597484
+    },
+    "nhan_vien_che": {
+      "both_0": 421,
+      "v1_0_blind_1": 3,
+      "v1_1_blind_0": 1,
+      "both_1": 75,
+      "v1_positive": 76,
+      "blind_positive": 78,
+      "accuracy": 0.992,
+      "cohen_kappa": 0.9692987842318556,
+      "f1_positive": 0.974025974025974
+    },
+    "sach_se_nhac": {
+      "both_0": 271,
+      "v1_0_blind_1": 0,
+      "v1_1_blind_0": 2,
+      "both_1": 227,
+      "v1_positive": 229,
+      "blind_positive": 227,
+      "accuracy": 0.996,
+      "cohen_kappa": 0.9919376945031201,
+      "f1_positive": 0.9956140350877193
+    },
+    "sach_se_khen": {
+      "both_0": 317,
+      "v1_0_blind_1": 0,
+      "v1_1_blind_0": 3,
+      "both_1": 180,
+      "v1_positive": 183,
+      "blind_positive": 180,
+      "accuracy": 0.994,
+      "cohen_kappa": 0.987026466009341,
+      "f1_positive": 0.9917355371900827
+    },
+    "sach_se_che": {
+      "both_0": 443,
+      "v1_0_blind_1": 0,
+      "v1_1_blind_0": 0,
+      "both_1": 57,
+      "v1_positive": 57,
+      "blind_positive": 57,
+      "accuracy": 1.0,
+      "cohen_kappa": 1.0,
+      "f1_positive": 1.0
+    },
+    "vi_tri_nhac": {
+      "both_0": 219,
+      "v1_0_blind_1": 1,
+      "v1_1_blind_0": 64,
+      "both_1": 216,
+      "v1_positive": 280,
+      "blind_positive": 217,
+      "accuracy": 0.87,
+      "cohen_kappa": 0.7440541817609073,
+      "f1_positive": 0.869215291750503
+    },
+    "vi_tri_khen": {
+      "both_0": 285,
+      "v1_0_blind_1": 4,
+      "v1_1_blind_0": 59,
+      "both_1": 152,
+      "v1_positive": 211,
+      "blind_positive": 156,
+      "accuracy": 0.874,
+      "cohen_kappa": 0.7322976510181187,
+      "f1_positive": 0.8283378746594006
+    },
+    "vi_tri_che": {
+      "both_0": 398,
+      "v1_0_blind_1": 1,
+      "v1_1_blind_0": 17,
+      "both_1": 84,
+      "v1_positive": 101,
+      "blind_positive": 85,
+      "accuracy": 0.964,
+      "cohen_kappa": 0.8813134643281022,
+      "f1_positive": 0.9032258064516129
+    },
+    "phong_nhac": {
+      "both_0": 146,
+      "v1_0_blind_1": 5,
+      "v1_1_blind_0": 40,
+      "both_1": 309,
+      "v1_positive": 349,
+      "blind_positive": 314,
+      "accuracy": 0.91,
+      "cohen_kappa": 0.799693754006125,
+      "f1_positive": 0.9321266968325792
+    },
+    "phong_khen": {
+      "both_0": 238,
+      "v1_0_blind_1": 5,
+      "v1_1_blind_0": 34,
+      "both_1": 223,
+      "v1_positive": 257,
+      "blind_positive": 228,
+      "accuracy": 0.922,
+      "cohen_kappa": 0.844383439205797,
+      "f1_positive": 0.9195876288659793
+    },
+    "phong_che": {
+      "both_0": 360,
+      "v1_0_blind_1": 2,
+      "v1_1_blind_0": 15,
+      "both_1": 123,
+      "v1_positive": 138,
+      "blind_positive": 125,
+      "accuracy": 0.966,
+      "cohen_kappa": 0.9123711340206185,
+      "f1_positive": 0.935361216730038
+    },
+    "gia_tri_nhac": {
+      "both_0": 349,
+      "v1_0_blind_1": 3,
+      "v1_1_blind_0": 8,
+      "both_1": 140,
+      "v1_positive": 148,
+      "blind_positive": 143,
+      "accuracy": 0.978,
+      "cohen_kappa": 0.9466909626642888,
+      "f1_positive": 0.9621993127147767
+    },
+    "gia_tri_khen": {
+      "both_0": 407,
+      "v1_0_blind_1": 1,
+      "v1_1_blind_0": 9,
+      "both_1": 83,
+      "v1_positive": 92,
+      "blind_positive": 84,
+      "accuracy": 0.98,
+      "cohen_kappa": 0.9310763123070136,
+      "f1_positive": 0.9431818181818182
+    },
+    "gia_tri_che": {
+      "both_0": 445,
+      "v1_0_blind_1": 3,
+      "v1_1_blind_0": 1,
+      "both_1": 51,
+      "v1_positive": 52,
+      "blind_positive": 54,
+      "accuracy": 0.992,
+      "cohen_kappa": 0.9577916596319432,
+      "f1_positive": 0.9622641509433962
+    },
+    "an_uong_nhac": {
+      "both_0": 198,
+      "v1_0_blind_1": 2,
+      "v1_1_blind_0": 7,
+      "both_1": 293,
+      "v1_positive": 300,
+      "blind_positive": 295,
+      "accuracy": 0.982,
+      "cohen_kappa": 0.962655601659751,
+      "f1_positive": 0.984873949579832
+    },
+    "an_uong_khen": {
+      "both_0": 296,
+      "v1_0_blind_1": 5,
+      "v1_1_blind_0": 3,
+      "both_1": 196,
+      "v1_positive": 199,
+      "blind_positive": 201,
+      "accuracy": 0.984,
+      "cohen_kappa": 0.9666672222129631,
+      "f1_positive": 0.98
+    },
+    "an_uong_che": {
+      "both_0": 387,
+      "v1_0_blind_1": 0,
+      "v1_1_blind_0": 4,
+      "both_1": 109,
+      "v1_positive": 113,
+      "blind_positive": 109,
+      "accuracy": 0.992,
+      "cohen_kappa": 0.9768427390408262,
+      "f1_positive": 0.9819819819819819
+    },
+    "tien_nghi_nhac": {
+      "both_0": 117,
+      "v1_0_blind_1": 7,
+      "v1_1_blind_0": 22,
+      "both_1": 354,
+      "v1_positive": 376,
+      "blind_positive": 361,
+      "accuracy": 0.942,
+      "cohen_kappa": 0.8505586016407634,
+      "f1_positive": 0.9606512890094979
+    },
+    "tien_nghi_khen": {
+      "both_0": 233,
+      "v1_0_blind_1": 9,
+      "v1_1_blind_0": 41,
+      "both_1": 217,
+      "v1_positive": 258,
+      "blind_positive": 226,
+      "accuracy": 0.9,
+      "cohen_kappa": 0.8006125183436483,
+      "f1_positive": 0.8966942148760331
+    },
+    "tien_nghi_che": {
+      "both_0": 341,
+      "v1_0_blind_1": 8,
+      "v1_1_blind_0": 20,
+      "both_1": 131,
+      "v1_positive": 151,
+      "blind_positive": 139,
+      "accuracy": 0.944,
+      "cohen_kappa": 0.8641066956572382,
+      "f1_positive": 0.903448275862069
+    }
+  },
+  "macro_cohen_kappa": 0.9056475322574119,
+  "macro_f1_positive": 0.9473331875752843,
+  "pooled_binary": {
+    "both_0": 6171,
+    "v1_0_blind_1": 63,
+    "v1_1_blind_0": 367,
+    "both_1": 3899,
+    "v1_positive": 4266,
+    "blind_positive": 3962,
+    "accuracy": 0.959047619047619,
+    "cohen_kappa": 0.9141475288863616,
+    "f1_positive": 0.9477394263490521
+  },
+  "n_reviews_disagree": 213,
+  "n_reviews_for_human_review": 237,
+  "n_uncertain_annotations": 69,
+  "source_sha256": "164bf241855160444fa519245d7b94514efc980c632160617884b0a5f99fa828",
+  "train_goc_sha256": "665b581d11c5cb59eb5b3e6e730660fdd28567c64392f2e288e375dd082bd95e",
+  "blind_input_files": [
+    {
+      "name": "nhan_luot_mu.jsonl",
+      "sha256": "14b128c7280750f3dc1492ac1e79e52ae3e563db338957544ee222dae9d0120a"
+    }
+  ],
+  "note": "F1 của lớp dương giữa hai lượt, không phải điểm trên nhãn chuẩn độc lập. Trích đoạn đã đối chiếu nguyên văn. Mẫu train gốc gợi ý bằng độ giống từ, người rà quyết định ý nghĩa."
+}

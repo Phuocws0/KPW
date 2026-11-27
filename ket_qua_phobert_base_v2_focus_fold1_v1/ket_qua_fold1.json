@@ -1,0 +1,29 @@
+{
+  "fold": 1,
+  "n_train": 3000,
+  "n_validation": 1250,
+  "ABSA_F1": 0.8891932160428857,
+  "base_v2_clean_v2_f1": 0.8918608524183185,
+  "delta": -0.002667636375432769,
+  "paired_delta_ci95": [
+    -0.007962773459452838,
+    0.0024458606608938295
+  ],
+  "model_name": "vinai/phobert-base-v2",
+  "revision": "86cd7fd4c148980922ac11a2cf5e257f2ba639e1",
+  "variant": "focus",
+  "training_data": "official original train labels plus Data500 Clean v2",
+  "n_official_train": 2500,
+  "n_extra_train": 500,
+  "baseline_training_data": "official train with three documented patches plus Data500 Clean v2",
+  "fit": {
+    "training_seconds": 5659.662964546999,
+    "epochs": 4.0,
+    "averaged_epochs": [
+      3,
+      4
+    ],
+    "peak_gpu_memory_gib": 2.934093475341797,
+    "effective_train_hash": "769dd2cd604adb10f274e25ea135b0f8a707cecbe0c39067ec26f553529f1edb"
+  }
+}

@@ -1,0 +1,5 @@
+﻿nhan,so_mau_duong,TP,bo_sot_FN,bao_nham_FP,F1,FN_khong_du_doan_khia_canh,FN_du_doan_sac_thai_doi_lap,FN_chi_du_doan_nhac,loi_tu_tin_cao,loi_sat_nguong_045_055,FP_gold_khong_nhac_khia_canh,FP_gold_co_sac_thai_doi_lap
+vi_tri_che,211,153,58,35,0.7669172932330827,25,33,0,58,3,24,8
+gia_tri_che,206,159,47,48,0.7699757869249395,39,8,0,47,9,44,3
+tien_nghi_khen,632,505,127,98,0.8178137651821862,101,25,1,117,10,77,17
+tien_nghi_che,518,399,119,81,0.7995991983967936,79,36,4,115,10,66,15

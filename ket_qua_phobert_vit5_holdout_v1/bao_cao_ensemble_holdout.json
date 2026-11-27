@@ -1,0 +1,320 @@
+{
+  "n_holdout": 938,
+  "threshold": 0.5,
+  "weights": [
+    0.5,
+    0.5
+  ],
+  "ABSA_F1": {
+    "phobert_base_v2_clean": 0.8743057333478416,
+    "vit5_base": 0.8665030170568843,
+    "ensemble_50_50": 0.8820648079190956
+  },
+  "delta_ensemble": 0.007759074571254021,
+  "paired_delta_ci95": [
+    -0.0009477467701511393,
+    0.01661050116945359
+  ],
+  "label_scores": {
+    "phobert_base_v2_clean": [
+      {
+        "nhan": "nhan_vien_khen",
+        "TP": 484,
+        "bo_sot": 10,
+        "bao_nham": 23,
+        "F1": 0.967032967032967
+      },
+      {
+        "nhan": "nhan_vien_che",
+        "TP": 95,
+        "bo_sot": 25,
+        "bao_nham": 14,
+        "F1": 0.8296943231441049
+      },
+      {
+        "nhan": "sach_se_khen",
+        "TP": 300,
+        "bo_sot": 1,
+        "bao_nham": 6,
+        "F1": 0.9884678747940692
+      },
+      {
+        "nhan": "sach_se_che",
+        "TP": 77,
+        "bo_sot": 12,
+        "bao_nham": 13,
+        "F1": 0.8603351955307262
+      },
+      {
+        "nhan": "vi_tri_khen",
+        "TP": 288,
+        "bo_sot": 19,
+        "bao_nham": 13,
+        "F1": 0.9473684210526315
+      },
+      {
+        "nhan": "vi_tri_che",
+        "TP": 31,
+        "bo_sot": 22,
+        "bao_nham": 7,
+        "F1": 0.6813186813186813
+      },
+      {
+        "nhan": "phong_khen",
+        "TP": 284,
+        "bo_sot": 27,
+        "bao_nham": 12,
+        "F1": 0.9357495881383855
+      },
+      {
+        "nhan": "phong_che",
+        "TP": 220,
+        "bo_sot": 34,
+        "bao_nham": 25,
+        "F1": 0.8817635270541082
+      },
+      {
+        "nhan": "gia_tri_khen",
+        "TP": 128,
+        "bo_sot": 3,
+        "bao_nham": 10,
+        "F1": 0.9516728624535316
+      },
+      {
+        "nhan": "gia_tri_che",
+        "TP": 41,
+        "bo_sot": 11,
+        "bao_nham": 9,
+        "F1": 0.803921568627451
+      },
+      {
+        "nhan": "an_uong_khen",
+        "TP": 163,
+        "bo_sot": 10,
+        "bao_nham": 8,
+        "F1": 0.9476744186046512
+      },
+      {
+        "nhan": "an_uong_che",
+        "TP": 116,
+        "bo_sot": 14,
+        "bao_nham": 9,
+        "F1": 0.9098039215686274
+      },
+      {
+        "nhan": "tien_nghi_khen",
+        "TP": 117,
+        "bo_sot": 41,
+        "bao_nham": 18,
+        "F1": 0.7986348122866894
+      },
+      {
+        "nhan": "tien_nghi_che",
+        "TP": 84,
+        "bo_sot": 46,
+        "bao_nham": 14,
+        "F1": 0.7368421052631579
+      }
+    ],
+    "vit5_base": [
+      {
+        "nhan": "nhan_vien_khen",
+        "TP": 484,
+        "bo_sot": 10,
+        "bao_nham": 22,
+        "F1": 0.968
+      },
+      {
+        "nhan": "nhan_vien_che",
+        "TP": 101,
+        "bo_sot": 19,
+        "bao_nham": 23,
+        "F1": 0.8278688524590164
+      },
+      {
+        "nhan": "sach_se_khen",
+        "TP": 301,
+        "bo_sot": 0,
+        "bao_nham": 9,
+        "F1": 0.9852700490998363
+      },
+      {
+        "nhan": "sach_se_che",
+        "TP": 77,
+        "bo_sot": 12,
+        "bao_nham": 17,
+        "F1": 0.8415300546448088
+      },
+      {
+        "nhan": "vi_tri_khen",
+        "TP": 290,
+        "bo_sot": 17,
+        "bao_nham": 13,
+        "F1": 0.9508196721311475
+      },
+      {
+        "nhan": "vi_tri_che",
+        "TP": 32,
+        "bo_sot": 21,
+        "bao_nham": 12,
+        "F1": 0.6597938144329897
+      },
+      {
+        "nhan": "phong_khen",
+        "TP": 285,
+        "bo_sot": 26,
+        "bao_nham": 20,
+        "F1": 0.9253246753246753
+      },
+      {
+        "nhan": "phong_che",
+        "TP": 227,
+        "bo_sot": 27,
+        "bao_nham": 42,
+        "F1": 0.8680688336520076
+      },
+      {
+        "nhan": "gia_tri_khen",
+        "TP": 127,
+        "bo_sot": 4,
+        "bao_nham": 13,
+        "F1": 0.9372693726937269
+      },
+      {
+        "nhan": "gia_tri_che",
+        "TP": 45,
+        "bo_sot": 7,
+        "bao_nham": 16,
+        "F1": 0.7964601769911505
+      },
+      {
+        "nhan": "an_uong_khen",
+        "TP": 165,
+        "bo_sot": 8,
+        "bao_nham": 18,
+        "F1": 0.9269662921348315
+      },
+      {
+        "nhan": "an_uong_che",
+        "TP": 119,
+        "bo_sot": 11,
+        "bao_nham": 17,
+        "F1": 0.8947368421052632
+      },
+      {
+        "nhan": "tien_nghi_khen",
+        "TP": 123,
+        "bo_sot": 35,
+        "bao_nham": 36,
+        "F1": 0.7760252365930599
+      },
+      {
+        "nhan": "tien_nghi_che",
+        "TP": 97,
+        "bo_sot": 33,
+        "bao_nham": 24,
+        "F1": 0.7729083665338645
+      }
+    ],
+    "ensemble_50_50": [
+      {
+        "nhan": "nhan_vien_khen",
+        "TP": 485,
+        "bo_sot": 9,
+        "bao_nham": 25,
+        "F1": 0.9661354581673307
+      },
+      {
+        "nhan": "nhan_vien_che",
+        "TP": 97,
+        "bo_sot": 23,
+        "bao_nham": 16,
+        "F1": 0.8326180257510729
+      },
+      {
+        "nhan": "sach_se_khen",
+        "TP": 301,
+        "bo_sot": 0,
+        "bao_nham": 7,
+        "F1": 0.9885057471264368
+      },
+      {
+        "nhan": "sach_se_che",
+        "TP": 76,
+        "bo_sot": 13,
+        "bao_nham": 12,
+        "F1": 0.8587570621468926
+      },
+      {
+        "nhan": "vi_tri_khen",
+        "TP": 291,
+        "bo_sot": 16,
+        "bao_nham": 12,
+        "F1": 0.9540983606557377
+      },
+      {
+        "nhan": "vi_tri_che",
+        "TP": 31,
+        "bo_sot": 22,
+        "bao_nham": 9,
+        "F1": 0.6666666666666666
+      },
+      {
+        "nhan": "phong_khen",
+        "TP": 287,
+        "bo_sot": 24,
+        "bao_nham": 14,
+        "F1": 0.9379084967320261
+      },
+      {
+        "nhan": "phong_che",
+        "TP": 227,
+        "bo_sot": 27,
+        "bao_nham": 26,
+        "F1": 0.8954635108481263
+      },
+      {
+        "nhan": "gia_tri_khen",
+        "TP": 129,
+        "bo_sot": 2,
+        "bao_nham": 10,
+        "F1": 0.9555555555555556
+      },
+      {
+        "nhan": "gia_tri_che",
+        "TP": 43,
+        "bo_sot": 9,
+        "bao_nham": 8,
+        "F1": 0.8349514563106796
+      },
+      {
+        "nhan": "an_uong_khen",
+        "TP": 167,
+        "bo_sot": 6,
+        "bao_nham": 10,
+        "F1": 0.9542857142857143
+      },
+      {
+        "nhan": "an_uong_che",
+        "TP": 118,
+        "bo_sot": 12,
+        "bao_nham": 12,
+        "F1": 0.9076923076923077
+      },
+      {
+        "nhan": "tien_nghi_khen",
+        "TP": 125,
+        "bo_sot": 33,
+        "bao_nham": 20,
+        "F1": 0.8250825082508251
+      },
+      {
+        "nhan": "tien_nghi_che",
+        "TP": 91,
+        "bo_sot": 39,
+        "bao_nham": 15,
+        "F1": 0.7711864406779662
+      }
+    ]
+  }
+}

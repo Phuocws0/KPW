@@ -1,0 +1,15 @@
+﻿model,threshold,ABSA_F1,F1_khen,F1_che,notebooks
+pair_base256_vncore_tienich,fixed,0.870033,0.925688,0.814379,submission_phobert_pair_tien_ich_v1.ipynb
+pair_base256_vncore_tienich,tuned,0.866577,0.926675,0.806479,submission_phobert_pair_tien_ich_v1.ipynb
+pair_base256_vncore,fixed,0.864992,0.925166,0.804818,submission_phobert_pair_v3.ipynb
+pair_weighted_aspectdesc,fixed,0.863049,0.917759,0.80834,submission_phobert_pair_weighted_v2.ipynb
+pair_base256_vncore,tuned,0.862989,0.92164,0.804338,submission_phobert_pair_v3.ipynb
+blend_pair_ngram_weighted,fixed,0.862675,0.919565,0.805785,submission_phobert_pair_weighted_v2.ipynb
+blend_pair_ngram_weighted,tuned,0.862625,0.918191,0.80706,submission_phobert_pair_weighted_v2.ipynb
+pair_weighted_aspectdesc,tuned,0.861203,0.914322,0.808085,submission_phobert_pair_weighted_v2.ipynb
+ngram_aspect,tuned,0.790815,0.863488,0.718142,submission.ipynb; submission_phobert_pair_tien_ich_v1.ipynb; submission_phobert_pair_v3.ipynb; submission_phobert_pair_weighted_v2.ipynb
+ngram_aspect,fixed,0.749173,0.849103,0.649243,submission.ipynb; submission_phobert_pair_tien_ich_v1.ipynb; submission_phobert_pair_v3.ipynb; submission_phobert_pair_weighted_v2.ipynb
+tfidf_oof,tuned,0.745457,0.831691,0.659222,submission.ipynb; submission_phobert_pair_tien_ich_v1.ipynb; submission_phobert_pair_v3.ipynb; submission_phobert_pair_weighted_v2.ipynb
+tfidf,fixed,0.67029,0.809558,0.531022,submission.ipynb; submission_phobert_pair_tien_ich_v1.ipynb; submission_phobert_pair_v3.ipynb; submission_phobert_pair_weighted_v2.ipynb
+base256_pyvi,tuned,0.640552,0.781128,0.499977,submission.ipynb; submission_phobert_pair_v2.ipynb; submission_phobert_pair_v3.ipynb; submission_phobert_pair_weighted.ipynb
+base256_pyvi,fixed,0.456482,0.707425,0.205539,submission.ipynb; submission_phobert_pair_v2.ipynb; submission_phobert_pair_v3.ipynb; submission_phobert_pair_weighted.ipynb

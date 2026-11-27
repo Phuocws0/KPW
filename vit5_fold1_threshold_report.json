@@ -1,0 +1,18 @@
+{
+  "fold": 1,
+  "validation_reviews": 1250,
+  "checkpoint": "/kaggle/input/notebooks/phuoctv123/kpw-vit5-clean-v2-fold-1-gpu-v174/model",
+  "phobert_f1_on_same_validation": 0.8918608524183185,
+  "vit5_saved_greedy_f1": 0.8795512854777089,
+  "vit5_marginal_probabilities_f1_at_0.5": 0.8800286360799315,
+  "best_common_threshold_on_fold1": 0.53,
+  "f1_at_best_common_threshold_on_same_fold": 0.8823769081372124,
+  "f1_with_individually_tuned_thresholds_for_focus_four_on_same_fold": 0.8841332449545022,
+  "focus_thresholds": {
+    "gia_tri_che": 0.7300000190734863,
+    "tien_nghi_che": 0.6200000047683716,
+    "tien_nghi_khen": 0.5299999713897705,
+    "vi_tri_che": 0.33000001311302185
+  },
+  "warning": "Thresholds are selected and scored on the same validation fold; use only as a screening estimate."
+}

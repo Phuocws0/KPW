@@ -1,0 +1,52 @@
+Bộ review bổ sung cho bài ABSA
+
+Nguồn: TripAdvisor Vietnam Hotel Reviews, An Dinh Van, Trinh Tran Thi Kieu,
+Hieu Tran Nguyen Ngoc, Anh Nguyen Thi Linh và Thao Huynh Nhi Thanh (2023).
+DOI: https://doi.org/10.5281/zenodo.7967494
+Dùng bản trích tiếng Việt tripadvisor_vi_reviews.csv có sẵn trên máy.
+nguon_va_nhom_tuyen.csv lưu ID nguồn, số dòng CSV và nhóm tuyển từng review.
+
+Công cụ gán nhãn: ChatGPT Codex. Mỗi review được đọc và gán ở cấp review.
+Lọc từ khóa chỉ xếp thứ tự ứng viên để đọc. Không suy nhãn từ điểm sao,
+nhóm rating hoặc kết quả model hiện tại. Không có người gán nhãn thứ hai.
+
+Chỉ dẫn gán nhãn dùng cho đợt này
+
+Đọc toàn bộ review. Xét riêng nhân viên, sạch sẽ, vị trí khách sạn, phòng,
+giá trị so với giá, ăn uống tại khách sạn và tiện nghi chung. Với từng khía
+cạnh, ghi nhắc nếu được nói tới, ghi khen nếu có ít nhất một đánh giá tích
+cực, ghi chê nếu có ít nhất một đánh giá tiêu cực. Chê nhẹ, bình thường,
+tạm được và đề nghị cải thiện tính là chê theo đề. Hai nhãn khen và chê
+được bật cùng lúc khi review có đủ bằng chứng cho cả hai. Khía cạnh không
+xuất hiện có cả ba giá trị bằng 0. Khen chê chung về cả khách sạn không
+tự động gán sang một khía cạnh. Đọc từ phủ định và đối tượng được nói tới.
+
+Vị trí nói về địa điểm khách sạn, đường vào, khu xung quanh và nguồn ồn
+bên ngoài. Vị trí đồ vật, tầm nhìn từ phòng, thiết bị, giường và cách âm
+thuộc phòng. Hồ bơi, xe đưa đón, thang máy, wifi và bãi đậu xe thuộc tiện
+nghi chung. Lời chê vệ sinh hồ bơi được xét theo sạch sẽ. Lời chê giá,
+phụ thu và tính tiền được xét theo giá trị nếu nói về dịch vụ khách sạn.
+Khen đồ ăn không tự động là khen giá. Địa điểm hàng ăn bên ngoài có thể
+là bằng chứng về vị trí, còn món ăn tại khách sạn thuộc ăn uống.
+
+Tuyển 175 review khen chê cùng một khía cạnh, 125 dễ nhầm đối tượng hoặc
+phạm vi, 100 có bằng chứng gián tiếp hoặc hiếm, 75 có cảm xúc trái chiều
+giữa các khía cạnh và 25 không dấu hoặc viết tắt. Đây là nhóm tuyển mẫu,
+mỗi review chỉ tính một lượt vào ngân sách. Nhãn ABSA vẫn xét đủ 21 cột.
+
+Tiền xử lý và kiểm tra
+
+Chuẩn Unicode và khoảng trắng. Che email, URL, điện thoại, các biểu thức
+điểm sao nhận diện được, tên khách sạn theo metadata và tên người theo
+mẫu phát hiện đơn giản. Có thể còn địa danh hay tên viết theo biến thể.
+Dùng dấu vân tay từ vựng trong tiến trình cục bộ để bỏ trùng hoặc gần
+trùng với train, test và giữa các ứng viên. Tập chấm chỉ dùng trong phép
+so khớp cục bộ. Văn bản, ID và nhãn của tập chấm không đi vào quy trình
+gán nhãn hoặc được xuất. So khớp từ vựng có thể bỏ qua bản diễn đạt lại.
+
+Tạo lại file từ các lựa chọn và nhãn đã lưu:
+python3 du_lieu_bo_sung_v1/chon_review.py
+python3 -B du_lieu_bo_sung_v1/xuat_du_lieu_them.py
+
+Nếu dùng để huấn luyện, chỉ ghép vào phần train sau khi tạo split gốc.
+Kèm CSV, nguồn và ghi chú công cụ gán nhãn khi mô tả thí nghiệm.

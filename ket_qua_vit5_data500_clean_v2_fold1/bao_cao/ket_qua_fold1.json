@@ -1,0 +1,19 @@
+{
+  "fold": 1,
+  "n_train": 3000,
+  "n_validation": 1250,
+  "phobert_f1": 0.8918608524183185,
+  "vit5_f1": 0.8795512854777089,
+  "delta": -0.012309566940609584,
+  "model": "VietAI/vit5-base",
+  "revision": "2209a38d735ede63e88f5aa52bcdc11a05a37b85",
+  "config": {
+    "seed": 42,
+    "max_length": 256,
+    "epochs": 4,
+    "batch_size": 4,
+    "accumulation": 4,
+    "learning_rate": 0.0001
+  },
+  "training_seconds": 8024.840085759
+}

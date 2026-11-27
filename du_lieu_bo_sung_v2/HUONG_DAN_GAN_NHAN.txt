@@ -1,0 +1,57 @@
+Gán nhãn ABSA độc lập cho review khách sạn
+
+Đọc review_mu.jsonl. Mỗi dòng có review_id và text. Xét từng review từ văn
+bản. Giữ nguyên ID. Người gán lượt này chỉ dùng hai file trong gói để các
+quyết định không bị ảnh hưởng bởi nhãn và nhận xét từ lượt trước.
+
+Bảy khía cạnh theo đề
+
+- nhan_vien gồm thái độ, tốc độ phục vụ, nhận và trả phòng, xử lý sự cố,
+  hóa đơn và các đánh giá về dịch vụ chung chưa nêu một tiện ích cụ thể.
+- sach_se gồm độ sạch phòng, phòng tắm, ga gối, hồ bơi, mùi hôi, ẩm mốc,
+  côn trùng và vệ sinh ở khu sử dụng chung.
+- vi_tri gồm khoảng cách, đường đi, khu vực xung quanh và tiếng ồn từ ngoài.
+- phong gồm kích thước, nội thất, giường, phòng tắm, thiết bị trong phòng,
+  tầm nhìn từ phòng, cách âm và giấc ngủ.
+- gia_tri gồm đáng tiền, phụ thu, tính sai tiền và giá của dịch vụ thuộc
+  khách sạn. Giá của cơ sở bên ngoài không tự chuyển sang nhãn khách sạn.
+- an_uong gồm bữa sáng, nhà hàng, bar của khách sạn, đồ uống và thực đơn.
+- tien_nghi gồm hồ bơi chung, spa, gym, khuôn viên, tour của khách sạn, đưa
+  đón, WiFi, bãi đỗ xe, thang máy và sảnh.
+
+Quy ước cho từng khía cạnh
+
+- _nhac ứng với bằng chứng review thực sự nói về khía cạnh, kể cả chỉ mô tả.
+- _khen ứng với ít nhất một lời khen. _che ứng với ít nhất một lời chê,
+  kể cả chê nhẹ, “bình thường”, “tạm được” hoặc lời đề nghị cải thiện.
+- Lời khen và lời chê cùng có thể đúng nếu có hai ý riêng. Khi có khen
+  hoặc chê thì điền cả nhắc. Mỗi nhãn dương cần một trích đoạn nguyên văn.
+- Lời khen chung cho khách sạn không tự thành lời khen cho một khía cạnh.
+  Thiết bị trong phòng thuộc phòng. “Có hồ bơi” chỉ nhắc, “hồ bơi rộng” có
+  thể khen tiện nghi, “hồ bơi bẩn” là bằng chứng chê sạch sẽ. Xét câu đầy
+  đủ để nhận ra lời khen/chê riêng cho khu bơi nếu có. “Phòng nhìn ra hồ
+  bơi rất đẹp” có thể đang khen tầm nhìn từ phòng. Xem đối tượng thực sự
+  được đánh giá. Xét WiFi theo mục tiện nghi trong đề dù dùng trong phòng.
+- Chỉ coi hoạt động bên ngoài là tiện nghi của khách sạn khi review cho
+  thấy khách sạn cung cấp hoặc khách được dùng qua dịch vụ của khách sạn.
+- Nếu không rõ phạm vi, thêm trường uncertain ghi tên nhãn cần người rà
+  và lý do. labels vẫn lưu quyết định tạm, theo cùng quy tắc trích đoạn.
+
+Định dạng nộp
+
+Trả một file nhan_luot_mu.jsonl. Mỗi dòng là một object JSON, không thêm
+tiêu đề hay khung Markdown. Dùng đủ 500 ID, mỗi ID đúng một lần. Trong
+labels, ghi tên nhãn dương và đoạn văn nguyên văn. Nhãn vắng mặt là 0.
+Một review không có khía cạnh nào ghi labels là {}. Trường uncertain là
+tùy chọn. Không điền dữ liệu v1 hay nhận xét của người gán trước.
+
+Ví dụ định dạng cho review giả “Hồ bơi rộng nhưng đóng sớm. Phòng sạch.”
+{"review_id":"r0001","labels":{"tien_nghi_nhac":"Hồ bơi rộng nhưng đóng sớm","tien_nghi_khen":"Hồ bơi rộng","tien_nghi_che":"đóng sớm","sach_se_nhac":"Phòng sạch","sach_se_khen":"Phòng sạch"}}
+
+Ví dụ ghi điểm chưa chắc
+{"review_id":"r0002","labels":{},"uncertain":{"tien_nghi_nhac":"Chưa rõ bãi biển thuộc nơi lưu trú hay là bãi biển công cộng gần đó."}}
+
+Nếu chia thành nhiều file JSONL, các file phải phủ đủ 500 ID và không
+trùng nhau. Soát lại mỗi trích đoạn bằng câu đầy đủ, đặc biệt khi có phủ
+định, khen và chê liên tiếp, hoặc một chi tiết trong phòng bị nhầm sang
+tiện nghi chung.

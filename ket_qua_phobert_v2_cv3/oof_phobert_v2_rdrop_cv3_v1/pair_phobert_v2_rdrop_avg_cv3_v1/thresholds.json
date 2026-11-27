@@ -1,0 +1,113 @@
+{
+  "values": [
+    0.5,
+    0.5,
+    0.5250000000000001,
+    0.5,
+    0.5,
+    0.30000000000000004,
+    0.5,
+    0.5,
+    0.25,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.55,
+    0.5,
+    0.7250000000000001,
+    0.5,
+    0.5,
+    0.42500000000000004,
+    0.4750000000000001
+  ],
+  "labels": [
+    {
+      "label": "nhan_vien_khen",
+      "positives": 1975,
+      "threshold": 0.5,
+      "grid_best_f1": 0.9721095334685599
+    },
+    {
+      "label": "nhan_vien_che",
+      "positives": 478,
+      "threshold": 0.5250000000000001,
+      "grid_best_f1": 0.8659574468085106
+    },
+    {
+      "label": "sach_se_khen",
+      "positives": 1205,
+      "threshold": 0.5,
+      "grid_best_f1": 0.985962014863749
+    },
+    {
+      "label": "sach_se_che",
+      "positives": 354,
+      "threshold": 0.30000000000000004,
+      "grid_best_f1": 0.8849315068493151
+    },
+    {
+      "label": "vi_tri_khen",
+      "positives": 1229,
+      "threshold": 0.5,
+      "grid_best_f1": 0.9466280513032685
+    },
+    {
+      "label": "vi_tri_che",
+      "positives": 211,
+      "threshold": 0.25,
+      "grid_best_f1": 0.78239608801956
+    },
+    {
+      "label": "phong_khen",
+      "positives": 1245,
+      "threshold": 0.5,
+      "grid_best_f1": 0.9257748776508973
+    },
+    {
+      "label": "phong_che",
+      "positives": 1016,
+      "threshold": 0.5,
+      "grid_best_f1": 0.9064039408866995
+    },
+    {
+      "label": "gia_tri_khen",
+      "positives": 525,
+      "threshold": 0.5,
+      "grid_best_f1": 0.9258555133079848
+    },
+    {
+      "label": "gia_tri_che",
+      "positives": 206,
+      "threshold": 0.55,
+      "grid_best_f1": 0.7824074074074074
+    },
+    {
+      "label": "an_uong_khen",
+      "positives": 694,
+      "threshold": 0.7250000000000001,
+      "grid_best_f1": 0.9468317552804079
+    },
+    {
+      "label": "an_uong_che",
+      "positives": 521,
+      "threshold": 0.5,
+      "grid_best_f1": 0.9137254901960784
+    },
+    {
+      "label": "tien_nghi_khen",
+      "positives": 632,
+      "threshold": 0.42500000000000004,
+      "grid_best_f1": 0.8220271348762969
+    },
+    {
+      "label": "tien_nghi_che",
+      "positives": 518,
+      "threshold": 0.4750000000000001,
+      "grid_best_f1": 0.8016194331983806
+    }
+  ],
+  "source": "development OOF",
+  "oof_f1_tuning_score": 0.889168376452423
+}
